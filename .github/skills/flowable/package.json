@@ -1,0 +1,18 @@
+{
+  "name": "flowable-agent-skill-tools",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Optional helper tools for the Flowable Agent Skill.",
+  "scripts": {
+    "inspect": "node scripts/inspect-flowable-archive.mjs",
+    "summarize": "node scripts/summarize-bpmn.mjs",
+    "render": "node scripts/render-bpmn.mjs",
+    "test": "rm -rf examples/generated && node scripts/render-bpmn.mjs fixtures/holiday-request.bpmn20.xml --out-dir examples/generated && node scripts/summarize-bpmn.mjs fixtures/holiday-request.bpmn20.xml --mermaid > examples/generated/holiday-request.mermaid-only.mmd && node -e \"const fs=require('fs'); const xml=fs.readFileSync('examples/generated/holiday-request.laid-out.bpmn20.xml','utf8'); if(!xml.includes('bpmndi:BPMNDiagram')) throw new Error('bpmn-auto-layout did not generate BPMN DI'); if(!xml.includes('bpmndi:BPMNEdge')) throw new Error('bpmn-auto-layout did not generate BPMN edges'); const html=fs.readFileSync('examples/generated/holiday-request.html','utf8'); if(!html.includes('BpmnJS')) throw new Error('HTML viewer was not generated');\""
+  },
+  "dependencies": {
+    "adm-zip": "^0.5.16",
+    "bpmn-auto-layout": "^1.3.0",
+    "fast-xml-parser": "^5.2.5"
+  }
+}

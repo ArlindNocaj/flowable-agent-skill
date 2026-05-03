@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>holiday-request</title>
+  <style>
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #1f2933; background: #f7f8fa; }
+    header { padding: 20px 24px; background: #16213a; color: white; }
+    h1 { margin: 0; font-size: 22px; }
+    main { padding: 20px 24px 40px; display: grid; gap: 20px; }
+    section { background: white; border: 1px solid #dde2e8; border-radius: 8px; overflow: hidden; }
+    h2 { margin: 0; padding: 12px 16px; font-size: 16px; background: #eef2f6; border-bottom: 1px solid #dde2e8; }
+    #canvas { height: 680px; background: white; }
+    .content { padding: 16px; overflow: auto; }
+    pre { margin: 0; white-space: pre-wrap; overflow: auto; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #d7dde4; padding: 6px 8px; text-align: left; vertical-align: top; }
+    code { background: #eef2f6; padding: 1px 4px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <header><h1>holiday-request</h1></header>
+  <main>
+    <section>
+      <h2>BPMN Viewer</h2>
+      <div id="canvas"></div>
+      <div id="viewer-error" class="content" hidden></div>
+    </section>
+    <section>
+      <h2>Mermaid</h2>
+      <div class="content"><pre class="mermaid">flowchart TD
+  %% Holiday Request
+  n_startEvent((&quot;Request submitted&quot;))
+  n_submitRequest[&quot;Submit holiday request&lt;br/&gt;userTask&quot;]
+  n_reviewRequest[&quot;Manager review&lt;br/&gt;userTask&quot;]
+  n_approvalDecision{&quot;Approved?&lt;br/&gt;exclusiveGateway&quot;}
+  n_notifyPayroll[&quot;Notify payroll&lt;br/&gt;serviceTask&quot;]
+  n_notifyEmployeeRejected[&quot;Notify employee&lt;br/&gt;serviceTask&quot;]
+  n_approvedEnd((&quot;Holiday approved&quot;))
+  n_rejectedEnd((&quot;Holiday rejected&quot;))
+  n_startEvent --&gt; n_submitRequest
+  n_submitRequest --&gt; n_reviewRequest
+  n_reviewRequest --&gt; n_approvalDecision
+  n_approvalDecision --&gt;|&quot;Approved&quot;| n_notifyPayroll
+  n_approvalDecision --&gt;|&quot;Rejected&quot;| n_notifyEmployeeRejected
+  n_notifyPayroll --&gt; n_approvedEnd
+  n_notifyEmployeeRejected --&gt; n_rejectedEnd
+</pre></div>
+    </section>
+    <section>
+      <h2>Markdown Summary</h2>
+      <div class="content"><pre># BPMN Summary
+
+Target namespace: `http://www.flowable.org/processdef`
+
+## Holiday Request
+
+- ID: `holidayRequest`
+- Executable: `true`
+- Nodes: 8
+- Sequence flows: 7
+
+| ID | Name | Type | Flowable details |
+| --- | --- | --- | --- |
+| startEvent | Request submitted | startEvent |  |
+| submitRequest | Submit holiday request | userTask | form=holidayRequestForm; assignee=${employee} |
+| reviewRequest | Manager review | userTask | form=holidayApprovalForm; groups=managers |
+| approvalDecision | Approved? | exclusiveGateway |  |
+| notifyPayroll | Notify payroll | serviceTask | type=external-worker; topic=payroll-notification |
+| notifyEmployeeRejected | Notify employee | serviceTask | delegate=${holidayNotificationDelegate} |
+| approvedEnd | Holiday approved | endEvent |  |
+| rejectedEnd | Holiday rejected | endEvent |  |
+
+| ID | Source | Target | Name | Condition |
+| --- | --- | --- | --- | --- |
+| flow_start_to_submit | startEvent | submitRequest |  |  |
+| flow_submit_to_review | submitRequest | reviewRequest |  |  |
+| flow_review_to_decision | reviewRequest | approvalDecision |  |  |
+| flow_approved | approvalDecision | notifyPayroll | Approved | ${approved == true} |
+| flow_rejected | approvalDecision | notifyEmployeeRejected | Rejected |  |
+| flow_payroll_to_end | notifyPayroll | approvedEnd |  |  |
+| flow_rejected_to_end | notifyEmployeeRejected | rejectedEnd |  |  |
+
+</pre></div>
+    </section>
+    <section>
+      <h2>Graphviz DOT</h2>
+      <div class="content"><pre>digraph BPMN {
+  rankdir=LR;
+  node [shape=box, style=&quot;rounded&quot;];
+  subgraph cluster_holidayRequest {
+    label=&quot;Holiday Request&quot;;
+    &quot;startEvent&quot; [label=&quot;Request submitted&quot;, shape=circle];
+    &quot;submitRequest&quot; [label=&quot;Submit holiday request\nuserTask&quot;, shape=box];
+    &quot;reviewRequest&quot; [label=&quot;Manager review\nuserTask&quot;, shape=box];
+    &quot;approvalDecision&quot; [label=&quot;Approved?\nexclusiveGateway&quot;, shape=diamond];
+    &quot;notifyPayroll&quot; [label=&quot;Notify payroll\nserviceTask&quot;, shape=box];
+    &quot;notifyEmployeeRejected&quot; [label=&quot;Notify employee\nserviceTask&quot;, shape=box];
+    &quot;approvedEnd&quot; [label=&quot;Holiday approved&quot;, shape=circle];
+    &quot;rejectedEnd&quot; [label=&quot;Holiday rejected&quot;, shape=circle];
+    &quot;startEvent&quot; -&gt; &quot;submitRequest&quot;;
+    &quot;submitRequest&quot; -&gt; &quot;reviewRequest&quot;;
+    &quot;reviewRequest&quot; -&gt; &quot;approvalDecision&quot;;
+    &quot;approvalDecision&quot; -&gt; &quot;notifyPayroll&quot; [label=&quot;Approved&quot;];
+    &quot;approvalDecision&quot; -&gt; &quot;notifyEmployeeRejected&quot; [label=&quot;Rejected&quot;];
+    &quot;notifyPayroll&quot; -&gt; &quot;approvedEnd&quot;;
+    &quot;notifyEmployeeRejected&quot; -&gt; &quot;rejectedEnd&quot;;
+  }
+}
+</pre></div>
+    </section>
+  </main>
+  <script src="https://unpkg.com/bpmn-js@18.15.0/dist/bpmn-navigated-viewer.production.min.js"></script>
+  <script type="module">
+    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+    mermaid.initialize({ startOnLoad: true, securityLevel: "loose" });
+  </script>
+  <script>
+    const bpmnXml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<definitions xmlns=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:bpmndi=\"http://www.omg.org/spec/BPMN/20100524/DI\" xmlns:dc=\"http://www.omg.org/spec/DD/20100524/DC\" xmlns:di=\"http://www.omg.org/spec/DD/20100524/DI\" xmlns:flowable=\"http://flowable.org/bpmn\" targetNamespace=\"http://www.flowable.org/processdef\">\n  <process id=\"holidayRequest\" name=\"Holiday Request\" isExecutable=\"true\">\n    <startEvent id=\"startEvent\" name=\"Request submitted\">\n      <outgoing>flow_start_to_submit</outgoing>\n    </startEvent>\n    <sequenceFlow id=\"flow_start_to_submit\" sourceRef=\"startEvent\" targetRef=\"submitRequest\" />\n    <userTask id=\"submitRequest\" name=\"Submit holiday request\" flowable:formKey=\"holidayRequestForm\" flowable:assignee=\"${employee}\">\n      <incoming>flow_start_to_submit</incoming>\n      <outgoing>flow_submit_to_review</outgoing>\n    </userTask>\n    <sequenceFlow id=\"flow_submit_to_review\" sourceRef=\"submitRequest\" targetRef=\"reviewRequest\" />\n    <userTask id=\"reviewRequest\" name=\"Manager review\" flowable:formKey=\"holidayApprovalForm\" flowable:candidateGroups=\"managers\">\n      <incoming>flow_submit_to_review</incoming>\n      <outgoing>flow_review_to_decision</outgoing>\n    </userTask>\n    <sequenceFlow id=\"flow_review_to_decision\" sourceRef=\"reviewRequest\" targetRef=\"approvalDecision\" />\n    <exclusiveGateway id=\"approvalDecision\" name=\"Approved?\" default=\"flow_rejected\">\n      <incoming>flow_review_to_decision</incoming>\n      <outgoing>flow_approved</outgoing>\n      <outgoing>flow_rejected</outgoing>\n    </exclusiveGateway>\n    <sequenceFlow id=\"flow_approved\" name=\"Approved\" sourceRef=\"approvalDecision\" targetRef=\"notifyPayroll\">\n      <conditionExpression xsi:type=\"tFormalExpression\">${approved == true}</conditionExpression>\n    </sequenceFlow>\n    <sequenceFlow id=\"flow_rejected\" name=\"Rejected\" sourceRef=\"approvalDecision\" targetRef=\"notifyEmployeeRejected\" />\n    <serviceTask id=\"notifyPayroll\" name=\"Notify payroll\" flowable:type=\"external-worker\" flowable:topic=\"payroll-notification\">\n      <incoming>flow_approved</incoming>\n      <outgoing>flow_payroll_to_end</outgoing>\n    </serviceTask>\n    <sequenceFlow id=\"flow_payroll_to_end\" sourceRef=\"notifyPayroll\" targetRef=\"approvedEnd\" />\n    <serviceTask id=\"notifyEmployeeRejected\" name=\"Notify employee\" flowable:delegateExpression=\"${holidayNotificationDelegate}\">\n      <incoming>flow_rejected</incoming>\n      <outgoing>flow_rejected_to_end</outgoing>\n    </serviceTask>\n    <sequenceFlow id=\"flow_rejected_to_end\" sourceRef=\"notifyEmployeeRejected\" targetRef=\"rejectedEnd\" />\n    <endEvent id=\"approvedEnd\" name=\"Holiday approved\">\n      <incoming>flow_payroll_to_end</incoming>\n    </endEvent>\n    <endEvent id=\"rejectedEnd\" name=\"Holiday rejected\">\n      <incoming>flow_rejected_to_end</incoming>\n    </endEvent>\n  </process>\n  <bpmndi:BPMNDiagram id=\"BPMNDiagram_holidayRequest\">\n    <bpmndi:BPMNPlane id=\"BPMNPlane_holidayRequest\" bpmnElement=\"holidayRequest\">\n      <bpmndi:BPMNShape id=\"startEvent_di\" bpmnElement=\"startEvent\">\n        <dc:Bounds x=\"57\" y=\"52\" width=\"36\" height=\"36\" />\n      </bpmndi:BPMNShape>\n      <bpmndi:BPMNShape id=\"submitRequest_di\" bpmnElement=\"submitRequest\">\n        <dc:Bounds x=\"175\" y=\"30\" width=\"100\" height=\"80\" />\n      </bpmndi:BPMNShape>\n      <bpmndi:BPMNShape id=\"reviewRequest_di\" bpmnElement=\"reviewRequest\">\n        <dc:Bounds x=\"325\" y=\"30\" width=\"100\" height=\"80\" />\n      </bpmndi:BPMNShape>\n      <bpmndi:BPMNShape id=\"approvalDecision_di\" bpmnElement=\"approvalDecision\" isMarkerVisible=\"true\">\n        <dc:Bounds x=\"500\" y=\"45\" width=\"50\" height=\"50\" />\n      </bpmndi:BPMNShape>\n      <bpmndi:BPMNShape id=\"notifyPayroll_di\" bpmnElement=\"notifyPayroll\">\n        <dc:Bounds x=\"625\" y=\"30\" width=\"100\" height=\"80\" />\n      </bpmndi:BPMNShape>\n      <bpmndi:BPMNShape id=\"approvedEnd_di\" bpmnElement=\"approvedEnd\">\n        <dc:Bounds x=\"807\" y=\"52\" width=\"36\" height=\"36\" />\n      </bpmndi:BPMNShape>\n      <bpmndi:BPMNShape id=\"notifyEmployeeRejected_di\" bpmnElement=\"notifyEmployeeRejected\">\n        <dc:Bounds x=\"625\" y=\"170\" width=\"100\" height=\"80\" />\n      </bpmndi:BPMNShape>\n      <bpmndi:BPMNShape id=\"rejectedEnd_di\" bpmnElement=\"rejectedEnd\">\n        <dc:Bounds x=\"807\" y=\"192\" width=\"36\" height=\"36\" />\n      </bpmndi:BPMNShape>\n      <bpmndi:BPMNEdge id=\"flow_start_to_submit_di\" bpmnElement=\"flow_start_to_submit\">\n        <di:waypoint x=\"93\" y=\"70\" />\n        <di:waypoint x=\"175\" y=\"70\" />\n      </bpmndi:BPMNEdge>\n      <bpmndi:BPMNEdge id=\"flow_submit_to_review_di\" bpmnElement=\"flow_submit_to_review\">\n        <di:waypoint x=\"275\" y=\"70\" />\n        <di:waypoint x=\"325\" y=\"70\" />\n      </bpmndi:BPMNEdge>\n      <bpmndi:BPMNEdge id=\"flow_review_to_decision_di\" bpmnElement=\"flow_review_to_decision\">\n        <di:waypoint x=\"425\" y=\"70\" />\n        <di:waypoint x=\"500\" y=\"70\" />\n      </bpmndi:BPMNEdge>\n      <bpmndi:BPMNEdge id=\"flow_approved_di\" bpmnElement=\"flow_approved\">\n        <di:waypoint x=\"550\" y=\"70\" />\n        <di:waypoint x=\"625\" y=\"70\" />\n      </bpmndi:BPMNEdge>\n      <bpmndi:BPMNEdge id=\"flow_rejected_di\" bpmnElement=\"flow_rejected\">\n        <di:waypoint x=\"525\" y=\"95\" />\n        <di:waypoint x=\"525\" y=\"210\" />\n        <di:waypoint x=\"625\" y=\"210\" />\n      </bpmndi:BPMNEdge>\n      <bpmndi:BPMNEdge id=\"flow_payroll_to_end_di\" bpmnElement=\"flow_payroll_to_end\">\n        <di:waypoint x=\"725\" y=\"70\" />\n        <di:waypoint x=\"807\" y=\"70\" />\n      </bpmndi:BPMNEdge>\n      <bpmndi:BPMNEdge id=\"flow_rejected_to_end_di\" bpmnElement=\"flow_rejected_to_end\">\n        <di:waypoint x=\"725\" y=\"210\" />\n        <di:waypoint x=\"807\" y=\"210\" />\n      </bpmndi:BPMNEdge>\n    </bpmndi:BPMNPlane>\n  </bpmndi:BPMNDiagram>\n</definitions>\n";
+    const errorBox = document.getElementById("viewer-error");
+    async function renderBpmn() {
+      if (!window.BpmnJS) throw new Error("bpmn-js did not load");
+      const viewer = new BpmnJS({ container: "#canvas" });
+      await viewer.importXML(bpmnXml);
+      viewer.get("canvas").zoom("fit-viewport");
+    }
+    renderBpmn().catch((error) => {
+      errorBox.hidden = false;
+      errorBox.textContent = "BPMN viewer failed: " + error.message;
+    });
+  </script>
+</body>
+</html>

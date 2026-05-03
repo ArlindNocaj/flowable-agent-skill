@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:flowable="http://flowable.org/bpmn"
+  targetNamespace="http://www.flowable.org/processdef">
+  <process id="holidayRequest" name="Holiday Request" isExecutable="true">
+    <startEvent id="startEvent" name="Request submitted">
+      <outgoing>flow_start_to_submit</outgoing>
+    </startEvent>
+    <sequenceFlow id="flow_start_to_submit" sourceRef="startEvent" targetRef="submitRequest" />
+
+    <userTask id="submitRequest" name="Submit holiday request"
+      flowable:formKey="holidayRequestForm"
+      flowable:assignee="${employee}">
+      <incoming>flow_start_to_submit</incoming>
+      <outgoing>flow_submit_to_review</outgoing>
+    </userTask>
+    <sequenceFlow id="flow_submit_to_review" sourceRef="submitRequest" targetRef="reviewRequest" />
+
+    <userTask id="reviewRequest" name="Manager review"
+      flowable:formKey="holidayApprovalForm"
+      flowable:candidateGroups="managers">
+      <incoming>flow_submit_to_review</incoming>
+      <outgoing>flow_review_to_decision</outgoing>
+    </userTask>
+    <sequenceFlow id="flow_review_to_decision" sourceRef="reviewRequest" targetRef="approvalDecision" />
+
+    <exclusiveGateway id="approvalDecision" name="Approved?" default="flow_rejected">
+      <incoming>flow_review_to_decision</incoming>
+      <outgoing>flow_approved</outgoing>
+      <outgoing>flow_rejected</outgoing>
+    </exclusiveGateway>
+    <sequenceFlow id="flow_approved" name="Approved" sourceRef="approvalDecision" targetRef="notifyPayroll">
+      <conditionExpression xsi:type="tFormalExpression"><![CDATA[${approved == true}]]></conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="flow_rejected" name="Rejected" sourceRef="approvalDecision" targetRef="notifyEmployeeRejected" />
+
+    <serviceTask id="notifyPayroll" name="Notify payroll"
+      flowable:type="external-worker"
+      flowable:topic="payroll-notification">
+      <incoming>flow_approved</incoming>
+      <outgoing>flow_payroll_to_end</outgoing>
+    </serviceTask>
+    <sequenceFlow id="flow_payroll_to_end" sourceRef="notifyPayroll" targetRef="approvedEnd" />
+
+    <serviceTask id="notifyEmployeeRejected" name="Notify employee"
+      flowable:delegateExpression="${holidayNotificationDelegate}">
+      <incoming>flow_rejected</incoming>
+      <outgoing>flow_rejected_to_end</outgoing>
+    </serviceTask>
+    <sequenceFlow id="flow_rejected_to_end" sourceRef="notifyEmployeeRejected" targetRef="rejectedEnd" />
+
+    <endEvent id="approvedEnd" name="Holiday approved">
+      <incoming>flow_payroll_to_end</incoming>
+    </endEvent>
+    <endEvent id="rejectedEnd" name="Holiday rejected">
+      <incoming>flow_rejected_to_end</incoming>
+    </endEvent>
+  </process>
+</definitions>

@@ -1,0 +1,22 @@
+digraph BPMN {
+  rankdir=LR;
+  node [shape=box, style="rounded"];
+  subgraph cluster_holidayRequest {
+    label="Holiday Request";
+    "startEvent" [label="Request submitted", shape=circle];
+    "submitRequest" [label="Submit holiday request\nuserTask", shape=box];
+    "reviewRequest" [label="Manager review\nuserTask", shape=box];
+    "approvalDecision" [label="Approved?\nexclusiveGateway", shape=diamond];
+    "notifyPayroll" [label="Notify payroll\nserviceTask", shape=box];
+    "notifyEmployeeRejected" [label="Notify employee\nserviceTask", shape=box];
+    "approvedEnd" [label="Holiday approved", shape=circle];
+    "rejectedEnd" [label="Holiday rejected", shape=circle];
+    "startEvent" -> "submitRequest";
+    "submitRequest" -> "reviewRequest";
+    "reviewRequest" -> "approvalDecision";
+    "approvalDecision" -> "notifyPayroll" [label="Approved"];
+    "approvalDecision" -> "notifyEmployeeRejected" [label="Rejected"];
+    "notifyPayroll" -> "approvedEnd";
+    "notifyEmployeeRejected" -> "rejectedEnd";
+  }
+}

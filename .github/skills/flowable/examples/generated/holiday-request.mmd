@@ -1,0 +1,17 @@
+flowchart TD
+  %% Holiday Request
+  n_startEvent(("Request submitted"))
+  n_submitRequest["Submit holiday request<br/>userTask"]
+  n_reviewRequest["Manager review<br/>userTask"]
+  n_approvalDecision{"Approved?<br/>exclusiveGateway"}
+  n_notifyPayroll["Notify payroll<br/>serviceTask"]
+  n_notifyEmployeeRejected["Notify employee<br/>serviceTask"]
+  n_approvedEnd(("Holiday approved"))
+  n_rejectedEnd(("Holiday rejected"))
+  n_startEvent --> n_submitRequest
+  n_submitRequest --> n_reviewRequest
+  n_reviewRequest --> n_approvalDecision
+  n_approvalDecision -->|"Approved"| n_notifyPayroll
+  n_approvalDecision -->|"Rejected"| n_notifyEmployeeRejected
+  n_notifyPayroll --> n_approvedEnd
+  n_notifyEmployeeRejected --> n_rejectedEnd
